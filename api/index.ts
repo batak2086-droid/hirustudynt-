@@ -1,11 +1,18 @@
 import express, { type Express, type Request, type Response } from 'express';
 import fs from 'fs';
+import type { IncomingMessage, ServerResponse } from 'http';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+let currentDir = process.cwd();
+try {
+  if (typeof import.meta !== 'undefined' && import.meta.url) {
+    currentDir = path.dirname(fileURLToPath(import.meta.url));
+  }
+} catch {
+  currentDir = process.cwd();
+}
 
 const DEFAULT_UPSTREAM_BASE =
   'https://preview-chat-280cc264-6b22-48d2-a60e-2e3fbf972486.space-z.ai';
@@ -28,8 +35,8 @@ const UPSTREAM_BASE = resolveUpstreamBase();
 // Read-only bundled seed cache locations (included in Vercel via vercel.json includeFiles)
 const SEED_CACHE_DIRS = [
   path.resolve(process.cwd(), '.hiru-cache'),
-  path.resolve(__dirname, '..', '.hiru-cache'),
-  path.resolve(__dirname, '.hiru-cache'),
+  path.resolve(currentDir, '..', '.hiru-cache'),
+  path.resolve(currentDir, '.hiru-cache'),
 ];
 
 // Writable runtime cache directory: Vercel serverless filesystem is read-only outside /tmp
@@ -295,6 +302,11 @@ function isSafeProxyContentType(ct: string): boolean {
 
 function createApiRouter() {
   const router = express.Router();
+
+  // 0. Root API status
+  router.get('/', (_req: Request, res: Response) => {
+    res.json({ ok: true, service: 'HIRU STYDY API', ts: Date.now() });
+  });
 
   // 1. Batches catalog
   router.get('/batches', async (req: Request, res: Response) => {
@@ -611,13 +623,36 @@ export function registerApiRoutes(app: Express): void {
   app.use('/api', apiRouter);
 }
 
-// Standalone Express app exported for Vercel Serverless Functions (/api/index.ts)
+// Standalone Express app for Vercel Serverless Functions (/api/index.ts)
 const vercelApp = express();
 vercelApp.use(express.json({ limit: '2mb' }));
 
 const vercelApiRouter = createApiRouter();
-// Mount on both /api and / so Vercel rewrites work regardless of whether /api prefix is preserved or stripped
 vercelApp.use('/api', vercelApiRouter);
 vercelApp.use('/', vercelApiRouter);
 
-export default vercelApp;
+vercelApp.use((req: Request, res: Response) => {
+  res.status(404).json({ ok: false, error: 'API route not found', path: req.url });
+});
+
+export default function handler(req: IncomingMessage, res: ServerResponse) {
+  if (req.url) {
+    try {
+      const parsed = new URL(req.url, 'http://localhost');
+      if (parsed.searchParams.has('__path')) {
+        const pathParts = parsed.searchParams.getAll('__path').filter(Boolean);
+        parsed.searchParams.delete('__path');
+        const rawPath = pathParts.join('/').replace(/^\/+/, '');
+        const cleanPath = rawPath === 'index' ? '' : rawPath;
+        const qs = parsed.searchParams.toString();
+        req.url = `/api/${cleanPath}${qs ? `?${qs}` : ''}`;
+      } else if (parsed.pathname === '/api/index' || parsed.pathname === '/api/index/') {
+        const qs = parsed.searchParams.toString();
+        req.url = `/api/${qs ? `?${qs}` : ''}`;
+      }
+    } catch {
+      // keep original req.url if URL parsing fails
+    }
+  }
+  return vercelApp(req as unknown as Request, res as unknown as Response);
+}
