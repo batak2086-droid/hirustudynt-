@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --bg-canvas: #08080a;
+    --bg-surface: #111114;
+    --bg-surface-elevated: #18181c;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Monochrome Obsidian & Graphite Surface Primitives */
+.hiru-surface {
+  background-color: rgba(17, 17, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hiru-glass {
+  background-color: rgba(16, 16, 19, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.hiru-nav {
+  background-color: rgba(8, 8, 10, 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hiru-card {
+  background-color: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hiru-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: #151519;
+}
+
+/* Subtle monochrome graphite ambient field */
+.hiru-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60% 45% at 15% -5%, rgba(255, 255, 255, 0.045), transparent 65%),
+    radial-gradient(50% 40% at 88% 12%, rgba(161, 161, 170, 0.04), transparent 60%),
+    radial-gradient(55% 45% at 50% 105%, rgba(113, 113, 122, 0.035), transparent 65%);
+}
+
+/* Monochrome shimmer skeleton */
+@keyframes hiruShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.hiru-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: hiruShimmer 1.6s ease-in-out infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+.hide-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prose styling for batch overview descriptions */
+.hiru-prose p {
+  margin-bottom: 0.75rem;
+  line-height: 1.65;
+  color: #d4d4d8;
+}
+
+.hiru-prose strong,
+.hiru-prose b {
+  color: #fafafa;
+  font-weight: 600;
+}
+
+.hiru-prose ul,
+.hiru-prose ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #d4d4d8;
+}
+
+.hiru-prose li {
+  margin-bottom: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hiru-shimmer {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

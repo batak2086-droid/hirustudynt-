@@ -1,0 +1,8 @@
+{
+  "name": "Remix HIRU STYDY",
+  "description": "HIRU STYDY — Stream structured learning batches, HD video lectures, class PDFs, and mock tests in a sleek obsidian black and grey interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
